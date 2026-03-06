@@ -1,0 +1,119 @@
+# TIF Deal Scraper – Source Configuration
+#
+# Each entry defines a data source to scrape.  The `source_type` field
+# determines which adapter class is used (see scrapers/__init__.py).
+#
+# Supported source_type values:
+#   - open_data_csv   : CSV download from an open data portal
+#   - open_data_json  : JSON API endpoint (e.g., Socrata)
+#   - agenda_pdf      : City council / TIF commission agenda/minutes page
+#   - policy_document : TIF policy/program page with embedded deal info
+#
+# To add a new source, add a new entry following the pattern below.
+# The field_map (for open_data sources) maps our standardized field names
+# to the column names used by the specific dataset.
+
+sources:
+  # -----------------------------------------------------------------------
+  # St. Louis, MO – Open Data Portal (TIF Districts via Socrata JSON API)
+  # -----------------------------------------------------------------------
+  - name: "St. Louis Open Data - TIF Districts"
+    city: "St. Louis"
+    state: "MO"
+    source_type: "open_data_json"
+    base_url: "https://data.stlouis-mo.gov/resource/wkhe-brq2.json"
+    field_map:
+      district_name: "tif_name"
+      district_id_or_guid: "objectid"
+      status: "status"
+      creation_date: "start_date"
+      expiration_date: "end_date"
+      base_assessed_value: "original_eav"
+      current_assessed_value: "current_eav"
+
+  # -----------------------------------------------------------------------
+  # Chicago, IL – Open Data Portal (TIF Districts)
+  # -----------------------------------------------------------------------
+  - name: "Chicago Open Data - TIF Districts"
+    city: "Chicago"
+    state: "IL"
+    source_type: "open_data_json"
+    base_url: "https://data.cityofchicago.org/resource/v4e6-m5ch.json"
+    field_map:
+      district_name: "tif_name"
+      district_id_or_guid: "tif_number"
+      status: "status"
+      creation_date: "start_year"
+      expiration_date: "end_year"
+
+  # -----------------------------------------------------------------------
+  # Indianapolis, IN – Open Data Portal (TIF Districts)
+  # -----------------------------------------------------------------------
+  - name: "Indianapolis TIF Districts"
+    city: "Indianapolis"
+    state: "IN"
+    source_type: "open_data_json"
+    base_url: "https://data.indy.gov/resource/93qh-2zf6.json"
+    field_map:
+      district_name: "name"
+      district_id_or_guid: "objectid"
+      status: "status"
+
+  # -----------------------------------------------------------------------
+  # Oklahoma City, OK – Agenda/Minutes (TIF Commission)
+  # -----------------------------------------------------------------------
+  - name: "Oklahoma City TIF Agendas"
+    city: "Oklahoma City"
+    state: "OK"
+    source_type: "agenda_pdf"
+    base_url: "https://www.okc.gov/government/boards-and-commissions/tax-increment-finance-review-committee"
+    max_pdfs: 15
+
+  # -----------------------------------------------------------------------
+  # Champaign, IL – City Council Agendas (TIF)
+  # -----------------------------------------------------------------------
+  - name: "Champaign City Council TIF"
+    city: "Champaign"
+    state: "IL"
+    source_type: "agenda_pdf"
+    base_url: "https://champaignil.gov/city-council/agendas-minutes/"
+    max_pdfs: 10
+
+  # -----------------------------------------------------------------------
+  # Kansas City, MO – TIF Commission Policy Documents
+  # -----------------------------------------------------------------------
+  - name: "Kansas City TIF Commission"
+    city: "Kansas City"
+    state: "MO"
+    source_type: "policy_document"
+    base_url: "https://www.kcmo.gov/city-hall/departments/city-planning-development/tif-commission"
+
+  # -----------------------------------------------------------------------
+  # San Antonio, TX – TIRZ Program Page
+  # -----------------------------------------------------------------------
+  - name: "San Antonio TIRZ Program"
+    city: "San Antonio"
+    state: "TX"
+    source_type: "policy_document"
+    base_url: "https://www.sanantonio.gov/EDD/Incentives/TIRZ"
+
+
+# -------------------------------------------------------------------------
+# Global settings
+# -------------------------------------------------------------------------
+settings:
+  # Output file path (relative to project root)
+  output_path: "output/tif_opportunities.xlsx"
+
+  # Default mode: "project" = one row per project (with district fields duplicated)
+  #               "district" = one row per district only
+  output_mode: "project"
+
+  # Request timeout in seconds
+  request_timeout: 30
+
+  # User-Agent header for HTTP requests
+  user_agent: "TIF-Deal-Scraper/1.0 (Municipal Finance Research)"
+
+  # Logging level: DEBUG, INFO, WARNING, ERROR
+  log_level: "INFO"
